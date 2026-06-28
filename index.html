@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ヨーロッパ国名ゲーム 制限時間版</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:rgba(0,0,0,0);}
+html,body{margin:0;padding:0;min-height:100%;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",Meiryo,sans-serif;background:#f3f6fb;color:#1f2937;}
+body{-webkit-text-size-adjust:100%;}
+.wrap{max-width:1180px;margin:0 auto;padding:14px;}
+h1{font-size:26px;margin:0 0 6px;line-height:1.25;}
+.lead{margin:0 0 12px;color:#526070;line-height:1.6;font-size:14px;}
+.app{display:block;}
+.mapcard,.panel{background:#fff;border:1px solid #dde3ee;border-radius:16px;box-shadow:0 6px 18px rgba(15,23,42,.08);}
+.mapcard{padding:10px;margin-bottom:12px;overflow:hidden;}
+.panel{padding:12px;}
+.tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.pill{display:inline-block;border:1px solid #d8e1ef;border-radius:999px;padding:6px 10px;background:#f8fbff;color:#475569;font-size:13px;}
+svg{width:100%;height:auto;display:block;background:#dff2ff;border:1px solid #c9e2f7;border-radius:12px;touch-action:manipulation;}
+.country{fill:#f5f1e8;stroke:#7b8794;stroke-width:1;vector-effect:non-scaling-stroke;}
+.country.inrange{fill:#f8fafc;}
+.country.dim{opacity:.22;}
+.country.target{fill:#ffe083;stroke:#9a5a00;stroke-width:2.4;}
+.country.done{fill:#b7ead0;stroke:#28835a;}
+.label{pointer-events:none;font-weight:900;fill:#111827;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round;text-anchor:middle;dominant-baseline:central;display:none;}
+.label.show{display:block;}
+.targetMark{pointer-events:none;font-size:24px;font-weight:900;fill:#7a4500;text-anchor:middle;dominant-baseline:central;paint-order:stroke;stroke:#fff8e1;stroke-width:5px;}
+.row{margin-bottom:10px;}
+label{display:block;font-weight:800;margin-bottom:6px;}
+select,input,button{font-size:16px;width:100%;border-radius:12px;padding:12px;border:1px solid #cbd5e1;background:#fff;color:#111827;}
+input{-webkit-appearance:none;appearance:none;}
+input:focus,select:focus{outline:3px solid #bfdbfe;border-color:#60a5fa;}
+button{border:0;background:#2563eb;color:#fff;font-weight:900;min-height:46px;touch-action:manipulation;}
+button:disabled{opacity:.45;}
+button.secondary{background:#eaf2ff;color:#1d4ed8;border:1px solid #bcd4ff;}
+button.ghost{background:#fff;color:#374151;border:1px solid #cbd5e1;}
+button:active{transform:translateY(1px);}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.score{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin:10px 0;}
+.score div{text-align:center;border:1px solid #e2e8f0;background:#f8fafc;border-radius:12px;padding:8px;}
+.score span{display:block;font-size:12px;color:#64748b;}
+.score b{font-size:22px;}
+.status{min-height:68px;line-height:1.6;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:10px;}
+.ok{color:#047857;font-weight:900;}
+.bad{color:#dc2626;font-weight:900;}
+.small{font-size:13px;color:#64748b;line-height:1.55;}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:13px;color:#475569;}
+.sw{display:inline-block;width:14px;height:14px;border:1px solid #777;border-radius:4px;margin-right:4px;vertical-align:-2px;}
+.wrong{background:#fff1f2!important;border-color:#dc2626!important;}
+.choiceGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.choiceBtn{background:#fff;color:#111827;border:1px solid #cbd5e1;font-weight:900;min-height:52px;}
+.choiceBtn:disabled{opacity:1;}
+.choiceBtn.wrongChoice{background:#fee2e2;color:#991b1b;border:2px solid #dc2626;}
+.choiceBtn.correctChoice{background:#dcfce7;color:#166534;border:2px solid #16a34a;}
+.choiceBtn.locked{opacity:.55;}
+.hidden{display:none!important;}
+.inputGrid{display:grid;grid-template-columns:1fr 110px;gap:8px;}
+.inputGrid button{width:100%;}
+@media (max-width:520px){.inputGrid{grid-template-columns:1fr;}}
+.timeWarn{color:#dc2626!important;font-weight:900;}
+.timeUp{background:#fff7ed;border-color:#fb923c;}
+.flagHint{margin:10px 0 6px;text-align:center;}.flagHint svg{width:190px;max-width:100%;height:auto;border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.08);background:#fff;}.flagHintCaption{font-size:12px;color:#64748b;margin-top:6px;}
+@media (min-width:900px){.app{display:grid;grid-template-columns:1fr 320px;gap:14px;align-items:start;}.mapcard{margin-bottom:0;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>ヨーロッパ国名ゲーム 制限時間版</h1>
+<p class="lead">黄色で光った国の名前を選択式または記入式で答えます。間違えた場合は、正解するまで同じ問題が続きます。制限時間を選んでタイムアタックできます。第1ヒントは国旗、第2ヒントは文字ヒントです。</p>
+<div class="app">
+<section class="mapcard">
+<div class="tools"><span class="pill" id="rangeLabel">範囲：主要12か国</span><span class="pill">iPad対応版</span></div>
+<svg id="map" viewBox="0 0 1000 650" role="img" aria-label="ヨーロッパの白地図">
+<rect x="0" y="0" width="1000" height="650" fill="#dff2ff"></rect>
+<text x="54" y="48" fill="#5e7c98" font-size="24" font-weight="800">Europe</text>
+<g id="countries"></g><g id="labels"></g><g id="marker"></g>
+</svg>
+<div class="legend"><span><span class="sw" style="background:#ffe083"></span>今の問題</span><span><span class="sw" style="background:#b7ead0"></span>正解済み</span><span><span class="sw" style="background:#f8fafc"></span>出題範囲</span></div>
+<p class="small">※白地図は学習用の簡略版です。小国や島は見やすさを優先しています。</p>
+</section>
+<aside class="panel">
+<div class="row"><label for="range">出題範囲</label><select id="range">
+<option value="main12">主要12か国</option>
+<option value="centralwest">西・中央ヨーロッパ</option>
+<option value="north">北ヨーロッパ</option>
+<option value="south">南ヨーロッパ</option>
+<option value="east">東ヨーロッパ</option>
+<option value="balkan">バルカン半島周辺</option>
+<option value="all">全部（小国を除く）</option>
+</select></div>
+<div class="row"><label for="timeLimit">制限時間</label><select id="timeLimit">
+<option value="0">なし</option>
+<option value="30">30秒</option>
+<option value="60">1分</option>
+<option value="120">2分</option>
+<option value="180">3分</option>
+<option value="300" selected>5分</option>
+<option value="600">10分</option>
+</select></div>
+<div class="row"><label for="answerMode">解答方法</label><select id="answerMode">
+<option value="choice" selected>選択式（4択）</option>
+<option value="input">記入式</option>
+</select></div>
+<div class="score"><div><span>正解</span><b id="doneCount">0</b></div><div><span>残り</span><b id="leftCount">0</b></div><div><span>ミス</span><b id="missCount">0</b></div><div><span>時間</span><b id="timerText">--:--</b></div></div>
+<div class="row status" id="status">「開始」を押してください。</div>
+<div class="row" id="choiceArea"><label>国名を選択</label><div id="choices" class="choiceGrid"><div class="small">「開始」を押すと選択肢が出ます。</div></div></div>
+<div class="row hidden" id="inputArea"><label for="answer">国名を記入</label><div class="inputGrid"><input id="answer" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="例：フランス" disabled><button id="check" disabled>判定</button></div></div>
+<div class="row grid"><button id="hintFlag" class="secondary" disabled>第1ヒント：国旗</button><button id="hintText" class="secondary" disabled>第2ヒント：文字ヒント</button></div>
+<div class="row grid"><button id="start" class="secondary">開始 / やり直し</button><button id="clear" class="ghost">リセット</button></div>
+<p class="small">選択式（4択）と記入式を切り替えられます。間違えた場合は、正解するまで同じ問題が続きます。制限時間つきで練習できます。国旗はオフライン対応の簡略イラストで表示します。</p>
+<p class="small">iPadで動かない場合は、ファイルのプレビュー画面ではなくSafariで開いてください。国旗イラストはオフラインでも表示できます。</p>
+</aside>
+</div>
+</div>
+<script>
+(function(){
+var COUNTRIES=[{"id":"ICELAND","name":"Iceland","jp":"アイスランド","aliases":["アイスランド","iceland"],"groups":["north","all"],"d":"M 146.6 113.0 L 162.7 124.5 L 144.1 137.4 L 90.6 152.0 L 32.0 144.2 L 46.0 136.7 L 14.9 128.5 L 40.2 125.2 L 39.6 120.2 L 9.6 116.3 L 19.3 105.3 L 40.9 102.8 L 63.2 114.3 L 84.9 105.1 L 102.9 109.8 L 126.2 100.8 L 149.9 102.0 L 146.6 113.0 Z","x":93.5,"y":126.8,"font":18},{"id":"IRELAND","name":"Ireland","jp":"アイルランド","aliases":["アイルランド","ireland"],"groups":["west","centralwest","all"],"d":"M 271.0 326.6 L 260.2 341.7 L 234.8 351.7 L 214.6 349.1 L 226.2 331.5 L 218.7 314.3 L 249.0 293.2 L 251.9 302.3 L 249.0 311.3 L 257.8 311.1 L 268.6 314.6 L 271.0 326.6 Z","x":245.6,"y":320.6,"font":13},{"id":"ALBANIA","name":"Albania","jp":"アルバニア","aliases":["アルバニア","albania"],"groups":["south","balkan","all"],"d":"M 657.1 538.9 L 652.5 541.4 L 651.6 546.8 L 645.0 555.0 L 642.6 553.9 L 642.3 550.1 L 634.4 544.5 L 633.1 536.4 L 636.3 519.7 L 633.9 517.0 L 632.9 511.6 L 639.1 503.3 L 640.0 506.5 L 643.9 505.0 L 650.3 511.3 L 651.3 517.4 L 649.5 523.1 L 651.5 530.4 L 657.4 534.5 L 657.1 538.9 Z","x":642.4,"y":527.6,"font":11},{"id":"UNITED_KINGDOM","name":"United Kingdom","jp":"イギリス","aliases":["イギリス","英国","イングランド","グレートブリテン","連合王国","uk","u.k.","united kingdom","britain","great britain"],"groups":["west","centralwest","main12","all"],"d":"M 313.0 322.4 L 315.1 312.6 L 305.3 302.0 L 287.9 299.0 L 284.5 294.4 L 289.7 286.9 L 285.0 282.2 L 277.3 290.2 L 276.5 273.9 L 269.3 265.3 L 274.5 247.9 L 285.6 234.2 L 297.0 235.5 L 314.2 234.1 L 298.9 252.4 L 329.2 250.1 L 325.4 263.9 L 312.6 279.0 L 327.4 280.1 L 341.2 301.8 L 351.0 304.5 L 363.9 330.4 L 381.2 333.6 L 379.4 344.4 L 372.2 349.4 L 377.9 358.1 L 365.0 366.9 L 345.9 366.8 L 321.6 371.4 L 314.9 368.1 L 305.5 376.0 L 292.2 374.1 L 282.2 380.5 L 274.6 377.2 L 295.6 359.4 L 308.4 355.8 L 285.9 353.0 L 281.9 346.2 L 296.8 341.0 L 289.0 331.9 L 291.7 320.9 L 313.0 322.4 Z M 257.8 311.1 L 249.0 311.3 L 251.9 302.3 L 249.0 293.2 L 260.9 292.5 L 276.3 303.0 L 268.6 314.6 L 257.8 311.1 Z","x":337.1,"y":303.5,"font":18},{"id":"ITALY","name":"Italy","jp":"イタリア","aliases":["イタリア","伊","italy"],"groups":["south","main12","all"],"d":"M 515.0 434.7 L 516.6 431.5 L 530.8 428.6 L 533.9 434.4 L 554.4 438.8 L 552.8 447.1 L 556.3 454.3 L 544.9 451.8 L 533.3 457.8 L 534.1 466.2 L 532.3 471.0 L 537.0 479.6 L 550.4 488.1 L 557.6 502.1 L 573.5 515.7 L 584.7 515.6 L 588.1 519.3 L 584.1 522.7 L 607.4 533.9 L 619.7 542.7 L 621.1 545.9 L 618.5 551.9 L 610.5 544.0 L 598.1 541.2 L 592.1 552.2 L 602.4 558.4 L 600.8 567.2 L 594.8 568.2 L 587.2 582.7 L 581.2 584.0 L 584.2 569.8 L 587.3 566.2 L 577.3 547.9 L 571.4 545.8 L 567.2 538.5 L 558.0 535.4 L 551.8 528.6 L 541.3 527.5 L 517.0 508.9 L 507.3 499.2 L 502.9 482.5 L 484.1 475.0 L 477.6 477.3 L 469.3 485.1 L 463.4 486.3 L 465.0 479.0 L 457.3 476.9 L 453.6 463.8 L 458.5 458.7 L 454.3 452.3 L 454.9 447.6 L 461.1 451.2 L 467.9 450.4 L 476.0 444.6 L 478.4 447.3 L 485.2 446.8 L 488.3 440.0 L 498.9 442.1 L 505.2 439.2 L 506.3 432.3 L 515.0 434.7 Z M 578.9 578.6 L 573.7 591.9 L 575.9 597.1 L 572.9 605.8 L 561.9 599.4 L 534.7 589.0 L 536.7 580.3 L 553.4 581.9 L 578.9 578.6 Z M 488.7 528.3 L 497.3 540.3 L 495.3 562.6 L 488.8 561.5 L 483.0 567.2 L 477.5 562.7 L 477.0 542.3 L 473.7 532.7 L 481.6 533.5 L 488.7 528.3 Z","x":549.6,"y":515.5,"font":18},{"id":"UKRAINE","name":"Ukraine","jp":"ウクライナ","aliases":["ウクライナ","ukraine"],"groups":["east","all"],"d":"M 816.6 345.1 L 820.2 341.2 L 839.3 340.4 L 848.5 350.0 L 844.9 353.4 L 846.1 358.7 L 857.5 359.5 L 862.5 366.8 L 862.2 370.1 L 880.4 376.1 L 891.3 373.4 L 900.2 381.3 L 908.5 381.1 L 929.6 386.6 L 929.7 391.6 L 923.9 400.4 L 927.1 409.7 L 924.8 415.3 L 911.0 416.6 L 903.6 421.3 L 903.2 428.8 L 891.8 430.1 L 882.3 435.6 L 868.9 436.5 L 856.6 442.8 L 857.3 451.8 L 853.3 448.0 L 838.6 443.7 L 834.8 447.9 L 810.6 441.8 L 809.6 435.5 L 796.4 437.6 L 791.1 446.9 L 780.0 459.3 L 773.6 456.4 L 766.9 459.2 L 760.5 456.0 L 764.1 454.2 L 770.5 443.0 L 769.5 440.0 L 772.5 438.7 L 773.9 441.0 L 786.1 440.2 L 783.4 438.5 L 784.4 436.0 L 779.4 431.7 L 777.4 424.7 L 772.2 421.9 L 773.2 416.2 L 766.7 411.6 L 760.9 411.0 L 750.3 405.7 L 731.4 409.9 L 727.8 413.9 L 712.4 418.1 L 705.7 413.9 L 687.7 412.0 L 681.6 415.6 L 680.6 411.1 L 672.7 406.5 L 679.4 395.3 L 682.5 396.3 L 678.8 388.7 L 691.8 374.7 L 698.9 372.7 L 700.4 368.0 L 693.2 353.2 L 700.1 352.6 L 707.9 348.0 L 719.0 347.6 L 760.6 353.3 L 766.0 355.8 L 771.3 352.8 L 775.1 356.8 L 788.0 356.0 L 793.6 357.6 L 794.6 349.1 L 799.0 345.4 L 816.6 345.1 Z","x":799.7,"y":400.1,"font":18},{"id":"ESTONIA","name":"Estonia","jp":"エストニア","aliases":["エストニア","estonia"],"groups":["north","east","all"],"d":"M 756.9 219.9 L 759.0 222.8 L 748.9 232.6 L 753.1 248.3 L 747.0 253.7 L 735.2 253.6 L 716.6 245.3 L 704.5 248.3 L 706.1 238.3 L 700.9 240.5 L 691.8 234.5 L 690.6 224.8 L 726.6 217.6 L 742.1 220.4 L 756.9 219.9 Z","x":722.3,"y":236.4,"font":15},{"id":"NETHERLANDS","name":"Netherlands","jp":"オランダ","aliases":["オランダ","ネーデルランド","netherlands","holland"],"groups":["west","centralwest","main12","all"],"d":"M 458.5 326.8 L 454.9 342.2 L 451.3 348.6 L 442.7 348.6 L 445.1 366.3 L 428.2 355.0 L 415.0 358.5 L 404.5 357.1 L 411.9 352.5 L 424.4 327.7 L 443.9 320.6 L 455.8 321.1 L 458.5 326.8 Z","x":440.3,"y":341.4,"font":13},{"id":"AUSTRIA","name":"Austria","jp":"オーストリア","aliases":["オーストリア","墺","austria"],"groups":["central","centralwest","main12","all"],"d":"M 598.6 418.5 L 590.6 418.5 L 593.3 422.1 L 585.9 435.9 L 573.4 436.3 L 566.2 440.1 L 533.9 434.4 L 530.8 428.6 L 516.6 431.5 L 515.0 434.7 L 492.6 428.8 L 494.8 424.7 L 494.2 421.7 L 498.5 420.7 L 505.7 425.4 L 507.8 421.0 L 520.4 421.7 L 530.6 418.6 L 537.4 419.2 L 541.9 422.6 L 543.2 419.8 L 541.2 408.8 L 546.3 406.6 L 551.4 398.8 L 562.0 404.3 L 570.0 397.4 L 575.0 396.1 L 586.1 401.2 L 592.8 400.4 L 599.4 403.6 L 598.6 418.5 Z","x":570.8,"y":423.0,"font":15},{"id":"GREECE","name":"Greece","jp":"ギリシャ","aliases":["ギリシャ","ギリシア","greece"],"groups":["south","balkan","main12","all"],"d":"M 695.6 526.6 L 707.0 522.0 L 717.1 527.9 L 730.1 526.3 L 730.2 517.9 L 737.2 522.3 L 732.8 532.9 L 729.4 534.8 L 713.2 532.7 L 695.9 537.1 L 705.8 546.6 L 698.6 549.3 L 690.6 549.4 L 683.1 540.7 L 680.4 544.4 L 683.6 554.5 L 690.7 562.4 L 685.3 566.1 L 700.4 578.8 L 700.6 588.3 L 687.4 583.8 L 691.6 592.4 L 682.5 594.2 L 687.9 609.1 L 678.4 609.3 L 666.7 602.0 L 658.9 577.2 L 646.0 559.8 L 645.0 555.0 L 651.6 546.8 L 652.5 541.4 L 657.1 538.9 L 657.4 534.5 L 666.8 533.0 L 672.2 529.3 L 680.0 529.6 L 682.3 526.7 L 695.6 526.6 Z M 730.9 633.0 L 710.4 634.5 L 710.5 631.7 L 693.1 628.4 L 695.7 621.2 L 703.5 626.9 L 725.3 627.1 L 724.9 630.1 L 732.7 628.1 L 730.9 633.0 Z","x":678.7,"y":569.2,"font":18},{"id":"CROATIA","name":"Croatia","jp":"クロアチア","aliases":["クロアチア","croatia"],"groups":["south","central","balkan","all"],"d":"M 593.8 438.9 L 609.0 448.2 L 620.8 451.5 L 626.1 448.9 L 634.1 460.3 L 628.6 466.6 L 622.2 462.9 L 612.3 463.1 L 600.0 460.3 L 593.4 460.7 L 590.3 464.2 L 585.1 460.3 L 582.1 467.3 L 592.2 480.5 L 609.6 497.6 L 622.3 504.0 L 620.7 506.8 L 599.0 494.5 L 585.9 489.5 L 573.9 477.1 L 576.8 475.8 L 570.3 468.7 L 570.0 463.0 L 560.8 460.3 L 556.5 467.6 L 552.2 462.0 L 553.1 455.8 L 563.0 456.4 L 565.6 453.6 L 576.1 456.6 L 576.1 451.9 L 581.0 450.2 L 582.4 443.4 L 593.8 438.9 Z","x":593.8,"y":468.0,"font":15},{"id":"KOSOVO","name":"Kosovo","jp":"コソボ","aliases":["コソボ","kosovo"],"groups":["south","balkan","all"],"d":"M 650.3 511.3 L 643.9 505.0 L 650.0 500.0 L 651.9 494.4 L 654.5 493.5 L 668.2 503.4 L 665.4 510.8 L 653.7 514.1 L 653.1 517.5 L 651.3 517.4 L 650.3 511.3 Z","x":655.9,"y":506.3,"font":11},{"id":"SWITZERLAND","name":"Switzerland","jp":"スイス","aliases":["スイス","瑞","switzerland"],"groups":["central","centralwest","main12","all"],"d":"M 494.8 424.7 L 492.6 428.8 L 499.0 431.9 L 506.3 432.3 L 505.2 439.2 L 498.9 442.1 L 488.3 440.0 L 485.2 446.8 L 478.4 447.3 L 476.0 444.6 L 467.9 450.4 L 461.1 451.2 L 454.9 447.6 L 450.0 440.1 L 443.2 442.8 L 443.4 435.1 L 453.8 425.7 L 453.4 421.4 L 459.9 422.9 L 463.8 420.0 L 476.0 420.2 L 478.9 416.5 L 494.2 421.7 L 494.8 424.7 Z","x":471.5,"y":439.7,"font":15},{"id":"SWEDEN","name":"Sweden","jp":"スウェーデン","aliases":["スウェーデン","すうぇーでん","sweden"],"groups":["north","all"],"d":"M 521.0 220.6 L 532.9 209.0 L 537.6 189.2 L 528.5 180.6 L 527.6 158.2 L 536.9 142.4 L 551.0 142.7 L 556.0 136.0 L 550.8 130.2 L 573.0 106.5 L 596.7 75.7 L 610.4 75.8 L 614.2 66.4 L 641.1 69.1 L 643.2 58.0 L 652.1 57.3 L 693.4 77.1 L 693.8 103.1 L 698.6 109.6 L 674.0 114.4 L 660.2 126.2 L 662.4 136.5 L 612.1 164.6 L 601.7 188.4 L 611.9 200.3 L 625.5 209.7 L 612.4 228.7 L 597.6 232.7 L 592.1 261.0 L 584.0 276.8 L 566.7 275.2 L 558.6 288.6 L 542.0 289.3 L 537.5 273.4 L 525.5 254.2 L 514.7 230.4 L 521.0 220.6 Z","x":574.4,"y":182.6,"font":18},{"id":"SPAIN","name":"Spain","jp":"スペイン","aliases":["スペイン","西","spain","espana","españa"],"groups":["south","west","main12","all"],"d":"M 249.5 592.1 L 256.7 581.2 L 251.8 576.2 L 255.7 565.1 L 250.0 555.0 L 256.2 553.6 L 256.8 545.6 L 259.1 543.1 L 259.3 529.9 L 265.9 525.4 L 261.9 516.9 L 242.7 518.5 L 239.1 510.2 L 228.1 517.0 L 228.8 504.9 L 223.0 497.6 L 243.2 485.4 L 295.0 491.2 L 330.0 490.9 L 335.7 497.5 L 362.0 505.2 L 367.2 501.5 L 383.2 509.1 L 399.8 506.9 L 400.6 516.8 L 387.0 528.0 L 368.7 531.6 L 367.4 537.2 L 358.7 546.6 L 353.2 560.4 L 358.7 570.0 L 350.5 577.5 L 347.4 588.5 L 336.6 591.9 L 326.5 604.9 L 294.7 604.8 L 285.8 610.8 L 280.3 617.1 L 273.3 615.7 L 268.0 610.0 L 264.0 600.3 L 250.7 597.7 L 249.5 592.1 Z","x":301.9,"y":555.1,"font":18},{"id":"SLOVAKIA","name":"Slovakia","jp":"スロバキア","aliases":["スロバキア","slovakia"],"groups":["east","central","all"],"d":"M 679.4 395.3 L 672.7 406.5 L 669.6 408.2 L 654.3 403.1 L 649.6 404.1 L 646.3 408.1 L 625.4 412.3 L 624.2 415.6 L 612.2 417.7 L 599.7 411.6 L 598.3 405.7 L 601.5 399.8 L 612.7 398.4 L 615.8 396.0 L 616.7 392.2 L 622.2 388.4 L 627.3 389.4 L 633.2 387.1 L 640.4 393.1 L 648.8 389.5 L 655.5 391.2 L 665.8 388.8 L 679.4 395.3 Z","x":637.6,"y":401.6,"font":15},{"id":"SLOVENIA","name":"Slovenia","jp":"スロベニア","aliases":["スロベニア","slovenia"],"groups":["central","south","balkan","all"],"d":"M 566.2 440.1 L 573.4 436.3 L 585.9 435.9 L 588.6 433.0 L 591.0 433.2 L 593.8 438.9 L 582.4 443.4 L 581.0 450.2 L 576.1 451.9 L 576.1 456.6 L 565.6 453.6 L 563.0 456.4 L 553.1 455.8 L 556.3 454.3 L 552.8 447.1 L 554.4 438.8 L 566.2 440.1 Z","x":567.6,"y":445.3,"font":13},{"id":"SERBIA","name":"Serbia","jp":"セルビア","aliases":["セルビア","serbia"],"groups":["south","balkan","all"],"d":"M 626.1 448.9 L 637.1 444.5 L 646.0 445.3 L 653.7 451.9 L 655.3 457.3 L 664.1 461.2 L 665.2 468.2 L 673.5 473.1 L 678.0 469.3 L 681.5 471.4 L 678.2 474.3 L 680.8 477.2 L 677.3 481.0 L 678.6 487.2 L 685.5 494.5 L 680.1 499.8 L 677.7 505.1 L 679.2 507.1 L 676.9 509.5 L 665.4 510.8 L 668.2 503.4 L 654.5 493.5 L 651.9 494.4 L 650.0 500.0 L 646.5 501.2 L 647.7 499.8 L 631.7 489.2 L 635.1 488.5 L 637.1 480.5 L 630.3 474.0 L 633.8 466.6 L 628.6 466.6 L 634.1 460.3 L 626.1 448.9 Z","x":657.3,"y":478.9,"font":13},{"id":"CZECHIA","name":"Czechia","jp":"チェコ","aliases":["チェコ","チェコ共和国","czechia","czech republic"],"groups":["central","centralwest","all"],"d":"M 578.4 366.6 L 589.1 368.1 L 588.2 372.7 L 596.0 376.2 L 598.1 371.9 L 607.9 373.8 L 609.3 379.0 L 619.9 380.1 L 626.5 388.4 L 622.2 388.4 L 616.7 392.2 L 615.8 396.0 L 612.7 398.4 L 601.5 399.8 L 599.4 403.6 L 592.8 400.4 L 586.1 401.2 L 575.0 396.1 L 570.0 397.4 L 562.0 404.3 L 536.0 387.5 L 532.0 375.4 L 557.9 364.2 L 561.5 361.0 L 565.3 362.9 L 571.7 361.2 L 578.4 366.6 Z","x":579.1,"y":384.0,"font":15},{"id":"DENMARK","name":"Denmark","jp":"デンマーク","aliases":["デンマーク","denmark"],"groups":["north","centralwest","main12","all"],"d":"M 489.7 298.3 L 478.9 296.1 L 473.1 286.7 L 472.7 269.5 L 479.2 259.8 L 491.8 258.8 L 496.8 254.1 L 508.3 249.4 L 507.8 258.0 L 503.6 263.5 L 505.3 268.3 L 513.0 270.8 L 509.5 277.2 L 505.3 275.4 L 495.0 287.5 L 498.9 295.7 L 489.7 298.3 Z M 538.4 285.2 L 529.9 298.8 L 514.9 289.3 L 512.9 282.3 L 533.9 276.7 L 538.4 285.2 Z","x":492.3,"y":273.1,"font":15},{"id":"GERMANY","name":"Germany","jp":"ドイツ","aliases":["ドイツ","独","ドイツ連邦共和国","germany","deutschland"],"groups":["central","centralwest","main12","all"],"d":"M 562.2 325.0 L 558.2 329.5 L 563.4 335.6 L 566.9 344.6 L 565.8 350.4 L 571.7 361.2 L 565.3 362.9 L 561.5 361.0 L 557.9 364.2 L 532.0 375.4 L 536.0 387.5 L 551.4 398.8 L 546.3 406.6 L 541.2 408.8 L 543.2 419.8 L 541.9 422.6 L 537.4 419.2 L 530.6 418.6 L 520.4 421.7 L 507.8 421.0 L 505.7 425.4 L 498.5 420.7 L 494.2 421.7 L 478.9 416.5 L 476.0 420.2 L 463.8 420.0 L 465.6 408.0 L 472.8 396.5 L 452.3 393.3 L 445.5 388.9 L 446.3 381.5 L 443.5 377.7 L 445.1 366.3 L 442.7 348.6 L 451.3 348.6 L 454.9 342.2 L 458.5 326.8 L 455.8 321.1 L 458.6 317.5 L 470.5 316.6 L 473.2 320.3 L 482.9 312.0 L 479.6 305.7 L 478.9 296.1 L 489.7 298.3 L 498.9 295.7 L 499.1 302.3 L 513.6 306.2 L 513.4 312.2 L 527.9 309.0 L 536.0 304.4 L 552.1 311.1 L 558.9 316.4 L 562.2 325.0 Z","x":506.2,"y":355.7,"font":18},{"id":"NORWAY","name":"Norway","jp":"ノルウェー","aliases":["ノルウェー","のるうぇー","norway"],"groups":["north","all"],"d":"M 801.4 49.7 L 765.6 58.0 L 771.7 46.2 L 753.3 39.4 L 731.1 45.2 L 724.1 57.5 L 710.5 65.0 L 695.2 60.9 L 676.5 61.8 L 660.6 52.8 L 652.1 57.3 L 643.2 58.0 L 641.1 69.1 L 614.2 66.4 L 610.4 75.8 L 596.7 75.7 L 573.0 106.5 L 550.8 130.2 L 556.0 136.0 L 551.0 142.7 L 536.9 142.4 L 527.6 158.2 L 528.5 180.6 L 537.6 189.2 L 532.9 209.0 L 521.0 220.6 L 514.7 230.4 L 505.1 220.0 L 476.9 239.5 L 457.8 243.5 L 438.1 234.9 L 433.0 216.7 L 428.5 177.8 L 441.6 166.9 L 479.3 152.7 L 507.5 135.3 L 568.0 79.2 L 631.2 45.3 L 662.5 37.9 L 686.1 38.8 L 707.8 24.8 L 733.9 25.6 L 759.5 22.2 L 804.2 34.5 L 785.8 39.1 L 801.4 49.7 Z","x":541.7,"y":122.8,"font":18},{"id":"HUNGARY","name":"Hungary","jp":"ハンガリー","aliases":["ハンガリー","hungary"],"groups":["east","central","all"],"d":"M 680.6 411.1 L 681.6 415.6 L 672.9 419.2 L 657.5 442.1 L 646.0 445.3 L 637.1 444.5 L 620.8 451.5 L 609.0 448.2 L 593.8 438.9 L 591.0 433.2 L 588.6 433.0 L 593.3 422.1 L 590.6 418.5 L 598.6 418.5 L 599.7 411.6 L 612.2 417.7 L 624.2 415.6 L 625.4 412.3 L 646.3 408.1 L 649.6 404.1 L 654.3 403.1 L 669.6 408.2 L 672.7 406.5 L 680.6 411.1 Z","x":630.0,"y":426.4,"font":18},{"id":"FINLAND","name":"Finland","jp":"フィンランド","aliases":["フィンランド","finland"],"groups":["north","all"],"d":"M 763.5 69.8 L 785.4 81.1 L 772.2 93.8 L 788.8 113.0 L 779.2 127.5 L 792.1 140.1 L 786.2 151.1 L 807.4 162.6 L 802.0 171.2 L 758.1 202.5 L 732.2 203.9 L 683.9 213.6 L 675.6 204.4 L 661.7 198.9 L 664.9 182.2 L 658.0 167.0 L 664.8 157.2 L 677.8 146.6 L 720.0 124.7 L 718.5 117.6 L 698.6 109.6 L 693.8 103.1 L 693.4 77.1 L 652.1 57.3 L 660.6 52.8 L 676.5 61.8 L 695.2 60.9 L 710.5 65.0 L 724.1 57.5 L 731.1 45.2 L 753.3 39.4 L 771.7 46.2 L 765.6 58.0 L 763.5 69.8 Z","x":763.2,"y":136.1,"font":18},{"id":"FRANCE","name":"France","jp":"フランス","aliases":["フランス","仏","france"],"groups":["west","centralwest","main12","all"],"d":"M 452.3 393.3 L 472.8 396.5 L 465.6 408.0 L 463.8 420.0 L 459.9 422.9 L 453.4 421.4 L 453.8 425.7 L 443.4 435.1 L 443.2 442.8 L 450.0 440.1 L 454.9 447.6 L 454.3 452.3 L 458.5 458.7 L 453.6 463.8 L 457.3 476.9 L 465.0 479.0 L 463.4 486.3 L 450.4 495.9 L 422.2 491.3 L 401.4 496.8 L 399.8 506.9 L 383.2 509.1 L 367.2 501.5 L 362.0 505.2 L 335.7 497.5 L 330.0 490.9 L 337.4 480.8 L 340.1 447.2 L 325.3 429.4 L 314.8 420.9 L 293.0 414.4 L 291.5 402.1 L 310.1 398.4 L 334.0 402.8 L 329.5 383.6 L 343.0 390.9 L 376.3 377.7 L 380.6 363.9 L 393.1 360.5 L 395.1 366.4 L 401.8 366.7 L 418.4 381.4 L 425.7 380.1 L 438.2 387.8 L 445.5 388.9 L 452.3 393.3 Z M 491.3 497.9 L 493.7 512.4 L 489.0 525.4 L 482.5 522.0 L 479.2 510.6 L 482.1 504.3 L 491.3 497.9 Z","x":387.1,"y":442.3,"font":18},{"id":"BULGARIA","name":"Bulgaria","jp":"ブルガリア","aliases":["ブルガリア","bulgaria"],"groups":["east","south","balkan","all"],"d":"M 684.9 484.1 L 690.5 482.9 L 701.4 485.5 L 722.4 486.4 L 729.5 482.1 L 746.3 478.2 L 756.7 484.3 L 765.1 486.1 L 757.7 493.1 L 752.5 505.2 L 757.1 514.8 L 744.8 512.5 L 730.2 517.9 L 730.1 526.3 L 717.1 527.9 L 707.0 522.0 L 695.6 526.6 L 685.0 526.1 L 684.0 514.9 L 676.9 509.5 L 679.2 507.1 L 677.7 505.1 L 680.1 499.8 L 685.5 494.5 L 678.6 487.2 L 677.3 481.0 L 680.8 477.2 L 684.9 484.1 Z","x":716.3,"y":502.5,"font":15},{"id":"BELARUS","name":"Belarus","jp":"ベラルーシ","aliases":["ベラルーシ","白ロシア","belarus"],"groups":["east","all"],"d":"M 774.7 280.0 L 776.7 284.1 L 784.2 282.1 L 798.2 286.2 L 799.6 294.1 L 796.5 298.6 L 805.5 309.7 L 811.3 312.8 L 810.4 315.8 L 820.1 318.8 L 824.2 323.3 L 818.6 327.0 L 807.1 326.4 L 804.4 328.0 L 811.2 344.4 L 799.0 345.4 L 794.6 349.1 L 793.6 357.6 L 788.0 356.0 L 775.1 356.8 L 771.3 352.8 L 766.0 355.8 L 760.6 353.3 L 719.0 347.6 L 707.9 348.0 L 700.1 352.6 L 693.2 353.2 L 693.0 345.7 L 688.6 337.9 L 697.1 334.4 L 697.2 327.7 L 693.3 321.3 L 692.6 313.8 L 706.4 313.9 L 721.9 307.6 L 725.3 298.0 L 737.0 292.6 L 735.6 285.1 L 759.7 275.7 L 774.7 280.0 Z","x":754.1,"y":317.3,"font":18},{"id":"BELGIUM","name":"Belgium","jp":"ベルギー","aliases":["ベルギー","belgium"],"groups":["west","centralwest","main12","all"],"d":"M 443.5 377.7 L 439.7 378.3 L 438.2 387.8 L 425.7 380.1 L 418.4 381.4 L 401.8 366.7 L 395.1 366.4 L 393.1 360.5 L 404.5 357.1 L 415.0 358.5 L 428.2 355.0 L 445.1 366.3 L 443.5 377.7 Z","x":419.8,"y":378.1,"font":13},{"id":"BOSNIA_AND_HERZ","name":"Bosnia and Herz.","jp":"ボスニア・ヘルツェゴビナ","aliases":["ボスニアヘルツェゴビナ","ボスニア・ヘルツェゴビナ","ボスニア","bosnia","bosnia and herzegovina"],"groups":["south","balkan","all"],"d":"M 609.6 497.6 L 592.2 480.5 L 582.1 467.3 L 585.1 460.3 L 590.3 464.2 L 593.4 460.7 L 600.0 460.3 L 612.3 463.1 L 622.2 462.9 L 628.6 466.6 L 633.8 466.6 L 630.3 474.0 L 637.1 480.5 L 635.1 488.5 L 624.4 494.7 L 622.3 504.0 L 609.6 497.6 Z","x":623.9,"y":489.6,"font":13},{"id":"PORTUGAL","name":"Portugal","jp":"ポルトガル","aliases":["ポルトガル","portugal"],"groups":["south","west","main12","all"],"d":"M 228.1 517.0 L 239.1 510.2 L 242.7 518.5 L 261.9 516.9 L 265.9 525.4 L 259.3 529.9 L 259.1 543.1 L 256.8 545.6 L 256.2 553.6 L 250.0 555.0 L 255.7 565.1 L 251.8 576.2 L 256.7 581.2 L 249.5 592.1 L 250.7 597.7 L 244.9 602.1 L 237.4 599.7 L 230.0 601.6 L 232.2 588.4 L 230.9 578.0 L 224.5 576.4 L 221.0 570.0 L 222.2 559.0 L 227.9 552.8 L 231.9 535.9 L 228.1 517.0 Z","x":237.6,"y":557.0,"font":13},{"id":"POLAND","name":"Poland","jp":"ポーランド","aliases":["ポーランド","poland"],"groups":["east","central","all"],"d":"M 693.3 321.3 L 697.2 327.7 L 697.1 334.4 L 688.6 337.9 L 693.0 345.7 L 693.2 353.2 L 700.4 368.0 L 698.9 372.7 L 691.8 374.7 L 678.8 388.7 L 682.5 396.3 L 665.8 388.8 L 655.5 391.2 L 648.8 389.5 L 640.4 393.1 L 633.2 387.1 L 627.3 389.4 L 619.9 380.1 L 609.3 379.0 L 607.9 373.8 L 598.1 371.9 L 596.0 376.2 L 588.2 372.7 L 589.1 368.1 L 578.4 366.6 L 571.7 361.2 L 565.8 350.4 L 566.9 344.6 L 563.4 335.6 L 558.2 329.5 L 562.2 325.0 L 558.9 316.4 L 608.9 298.0 L 623.2 300.8 L 624.2 304.9 L 681.9 306.8 L 689.2 308.6 L 692.6 313.8 L 693.3 321.3 Z","x":629.7,"y":348.1,"font":18},{"id":"MOLDOVA","name":"Moldova","jp":"モルドバ","aliases":["モルドバ","moldova"],"groups":["east","all"],"d":"M 737.4 409.9 L 750.3 405.7 L 760.9 411.0 L 766.7 411.6 L 773.2 416.2 L 772.2 421.9 L 777.4 424.7 L 779.4 431.7 L 784.4 436.0 L 783.4 438.5 L 786.1 440.2 L 773.9 441.0 L 772.5 438.7 L 769.5 440.0 L 770.5 443.0 L 764.1 454.2 L 760.5 456.0 L 757.9 448.3 L 759.0 433.7 L 741.8 411.6 L 737.4 409.9 Z","x":766.4,"y":428.2,"font":13},{"id":"MONTENEGRO","name":"Montenegro","jp":"モンテネグロ","aliases":["モンテネグロ","montenegro"],"groups":["south","balkan","all"],"d":"M 640.0 506.5 L 639.1 503.3 L 632.9 511.6 L 633.9 517.0 L 620.7 506.8 L 624.4 494.7 L 631.7 489.2 L 647.7 499.8 L 643.9 505.0 L 640.0 506.5 Z","x":634.2,"y":502.3,"font":11},{"id":"LATVIA","name":"Latvia","jp":"ラトビア","aliases":["ラトビア","latvia"],"groups":["north","east","all"],"d":"M 753.9 257.6 L 755.1 265.8 L 759.7 275.7 L 735.6 285.1 L 721.9 276.9 L 714.3 275.8 L 712.3 272.3 L 698.3 274.0 L 674.3 272.9 L 657.9 278.0 L 658.4 265.3 L 665.5 254.7 L 678.9 249.0 L 690.3 261.6 L 701.7 261.3 L 704.5 248.3 L 716.6 245.3 L 735.2 253.6 L 747.0 253.7 L 753.9 257.6 Z","x":707.2,"y":263.5,"font":15},{"id":"LITHUANIA","name":"Lithuania","jp":"リトアニア","aliases":["リトアニア","lithuania"],"groups":["north","east","all"],"d":"M 737.0 292.6 L 725.3 298.0 L 721.9 307.6 L 706.4 313.9 L 692.6 313.8 L 689.2 308.6 L 681.9 306.8 L 680.7 302.5 L 682.3 297.9 L 661.0 292.2 L 657.9 278.0 L 674.3 272.9 L 698.3 274.0 L 712.3 272.3 L 714.3 275.8 L 721.9 276.9 L 735.6 285.1 L 737.0 292.6 Z","x":701.8,"y":293.9,"font":15},{"id":"LUXEMBOURG","name":"Luxembourg","jp":"ルクセンブルク","aliases":["ルクセンブルク","luxembourg"],"groups":["west","centralwest","all"],"d":"M 446.3 381.5 L 445.5 388.9 L 438.2 387.8 L 439.7 378.3 L 443.5 377.7 L 446.3 381.5 Z","x":442.3,"y":375.7,"font":11},{"id":"ROMANIA","name":"Romania","jp":"ルーマニア","aliases":["ルーマニア","romania"],"groups":["east","all"],"d":"M 766.9 459.2 L 773.6 456.4 L 780.0 459.3 L 780.4 463.7 L 773.5 467.3 L 769.1 465.7 L 765.1 486.1 L 756.7 484.3 L 746.3 478.2 L 729.5 482.1 L 722.4 486.4 L 701.4 485.5 L 690.5 482.9 L 684.9 484.1 L 678.2 474.3 L 681.5 471.4 L 678.0 469.3 L 673.5 473.1 L 665.2 468.2 L 664.1 461.2 L 655.3 457.3 L 653.7 451.9 L 646.0 445.3 L 657.5 442.1 L 672.9 419.2 L 687.7 412.0 L 705.7 413.9 L 712.4 418.1 L 727.8 413.9 L 731.4 409.9 L 737.4 409.9 L 741.8 411.6 L 759.0 433.7 L 757.9 448.3 L 760.5 456.0 L 766.9 459.2 Z","x":703.0,"y":446.8,"font":18},{"id":"RUSSIA","name":"Russia","jp":"ロシア","aliases":["ロシア","露","ロシア連邦","russia","russian federation"],"groups":["east","all"],"d":"M 993.4 502.9 L 984.7 505.6 L 982.2 502.4 L 962.8 494.3 L 929.7 488.7 L 927.9 490.7 L 909.7 476.4 L 893.4 470.1 L 881.1 460.2 L 891.5 457.5 L 903.3 443.3 L 895.3 436.7 L 916.4 429.8 L 916.0 426.1 L 903.2 428.8 L 903.6 421.3 L 911.0 416.6 L 924.8 415.3 L 927.1 409.7 L 923.9 400.4 L 929.7 391.6 L 929.6 386.6 L 908.5 381.1 L 900.2 381.3 L 891.3 373.4 L 880.4 376.1 L 862.2 370.1 L 862.5 366.8 L 857.5 359.5 L 846.1 358.7 L 844.9 353.4 L 848.5 350.0 L 839.3 340.4 L 820.2 341.2 L 816.6 345.1 L 811.2 344.4 L 804.4 328.0 L 807.1 326.4 L 818.6 327.0 L 824.2 323.3 L 820.1 318.8 L 810.4 315.8 L 811.3 312.8 L 805.5 309.7 L 796.5 298.6 L 799.6 294.1 L 798.2 286.2 L 784.2 282.1 L 776.7 284.1 L 774.7 280.0 L 759.7 275.7 L 755.1 265.8 L 753.9 257.6 L 747.0 253.7 L 753.1 248.3 L 748.9 232.6 L 759.0 222.8 L 756.9 219.9 L 773.1 210.6 L 758.1 202.5 L 802.0 171.2 L 807.4 162.6 L 786.2 151.1 L 792.1 140.1 L 779.2 127.5 L 788.8 113.0 L 772.2 93.8 L 785.4 81.1 L 763.5 69.8 L 765.6 58.0 L 801.4 49.7 L 816.2 43.8 L 839.6 54.0 L 878.8 58.0 L 932.7 77.1 L 943.7 85.1 L 944.7 96.4 L 928.8 105.2 L 905.5 109.7 L 841.7 96.9 L 831.2 99.1 L 854.5 111.4 L 856.3 136.5 L 885.9 146.0 L 887.7 137.9 L 879.1 130.6 L 888.2 124.2 L 922.8 134.7 L 934.8 130.6 L 925.2 118.2 L 958.5 101.7 L 971.7 102.7 L 985.0 108.6 L 993.3 97.0 L 981.4 86.9 L 988.4 76.8 L 977.9 66.3 L 1000.0 69.3 L 1000.0 504.7 L 993.4 502.9 Z M 838.6 443.7 L 853.3 448.0 L 857.4 453.3 L 864.4 457.4 L 879.0 456.4 L 876.2 462.4 L 860.6 465.3 L 841.2 475.1 L 833.2 471.6 L 836.4 463.7 L 820.8 458.8 L 823.3 455.5 L 837.0 449.9 L 834.8 447.9 L 838.6 443.7 Z M 681.9 306.8 L 638.0 305.1 L 641.3 297.7 L 661.0 292.2 L 682.3 297.9 L 680.7 302.5 L 681.9 306.8 Z","x":848.7,"y":285.7,"font":18},{"id":"MACEDONIA","name":"Macedonia","jp":"北マケドニア","aliases":["北マケドニア","マケドニア","north macedonia","macedonia"],"groups":["south","balkan","all"],"d":"M 684.0 514.9 L 685.0 526.1 L 680.0 529.6 L 672.2 529.3 L 666.8 533.0 L 657.4 534.5 L 651.5 530.4 L 649.5 523.1 L 653.7 514.1 L 662.2 511.4 L 676.9 509.5 L 684.0 514.9 Z","x":667.4,"y":520.3,"font":13}];
+var rangeNames={main12:'主要12か国',centralwest:'西・中央ヨーロッパ',north:'北ヨーロッパ',south:'南ヨーロッパ',east:'東ヨーロッパ',balkan:'バルカン半島周辺',all:'全部（小国を除く）'};
+var FLAG_SVGS={"ICELAND":"<svg viewBox=\"0 0 300 200\" role=\"img\" aria-label=\"国旗イラスト\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"300\" height=\"200\" fill=\"#02529c\"/><rect x=\"84\" width=\"32\" height=\"200\" fill=\"#fff\"/><rect y=\"84\" width=\"300\" height=\"32\" fill=\"#fff\"/><rect x=\"92\" width=\"16\" height=\"200\" fill=\"#dc1e35\"/><rect y=\"92\" width=\"300\" height=\"16\" fill=\"#dc1e35\"/></svg>","IRELAND":"<svg viewBox=\"0 0 300 200\" role=\"img\" aria-label=\"国旗イラスト\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"100\" height=\"200\" x=\"0\" fill=\"#169b62\"/><rect width=\"100\" height=\"200\" x=\"100\" fill=\"#fff\"/><rect width=\"100\" height=\"200\" x=\"200\" fill=\"#ff883e\"/></svg>","ALBANIA":"<svg viewBox=\"0 0 300 200\" role=\"img\" aria-label=\"国旗イラスト\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"300\" height=\"200\" fill=\"#e41e20\"/><circle cx=\"150\" cy=\"92\" r=\"27\" fill=\"#111\"/><path d=\"M150 75 L116 50 L125 92 L93 83 L121 115 L103 145 L142 130 L150 165 L158 130 L197 145 L179 115 L207 83 L175 92 L184 50 Z\" fill=\"#111\"/></svg>","UNITED_KINGDOM":"<svg viewBox=\"0 0 300 200\" role=\"img\" aria-label=\"国旗イラスト\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"300\" height=\"200\" fill=\"#012169\"/><path d=\"M0 0 L300 200 M300 0 L0 200\" stroke=\"#fff\" stroke-width=\"42\"/><path d=\"M0 0 L300 200 M300 0 L0 200\" stroke=\"#c8102e\" stroke-width=\"20\"/><rect x=\"0\" y=\"76\" width=\"300\" height=\"48\" fill=\"#fff\"/><rect x=\"126\" y=\"0\" width=\"48\" height=\"200\" fill=\"#fff\"/><rect x=\"0\" y=\"88\" width=\"300\" height=\"24\" fill=\"#c8102e\"/><rect x=\"138\" y=\"0\" width=\"24\" height=\"200\" fill=\"#c8102e\"/></svg>","ITALY":"<svg viewBox=\"0 0 300 200\" role=\"img\" aria-label=\"国旗イラスト\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"100\" height=\"200\" x=\"0\" fill=\"#009246\"/><rect width=\"100\" height=\"200\" x=\"100\" fill=\"#fff\"/><rect width=\"100\" height=\"200\" x=\"200\" fill=\"#ce2b37\"/></svg>","UKRAINE":"<svg viewBox=\"0 0 300 200\" role=\"img\" aria-label=\"国旗イラスト\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"300\" height=\"100\" fill=\"#0057b7\"/><rect y=\"100\" width=\"300\" height=\"100\" fill=\"#ffd700\"/></svg>","ESTONIA":"<svg viewBox=\"0 0 300 200\" role=\"img\" aria-label=\"国旗イラスト\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"300\" height=\"66.67\" y=\"0\" fill=\"#4891d9\"/><rect width=\"300\" height=\"66.67\" y=\"66.67\" fill=\"#000\"/><rect width=\"300\" height=\"66.67\" y=\"133.34\" fill=\"#fff\"/></svg>","NETHERLANDS":"<svg viewBox=\"0 0 300 200\" role=\"img\" aria-label=\"国旗イラスト\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"300\" height=\"66.67\" y=\"0\" fill=\"#ae1c28\"/><rect width=\"300\" height=\"66.67\" y=\"66.67\" fill=\"#fff\"/><rect width=\"300\" height=\"66.67\" y=\"133.34\" fill=\"#21468b\"/></svg>","AUSTRIA":"<svg viewBox=\"0 0 300 200\" role=\"img\" aria-label=\"国旗イラスト\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"300\" height=\"66.67\" y=\"0\" fill=\"#ed2939\"/><rect width=\"300\" height=\"66.67\" y=\"66.67\" fill=\"#fff\"/><rect width=\"300\" height=\"66.67\" y=\"133.34\" fill=\"#ed2939\"/></svg>","GREECE":"<svg viewBox=\"0 0 300 200\" role=\"img\" aria-label=\"国旗イラスト\" xmlns=\"http://www.w3.org/2000/svg\"><rect y=\"0.0\" width=\"300\" height=\"22.222\" fill=\"#0d5eaf\"/><rect y=\"22.222\" width=\"300\" height=\"22.222\" fill=\"#fff\"/><rect y=\"44.444\" width=\"300\" height=\"22.222\" fill=\"#0d5eaf\"/><rect y=\"66.666\" width=\"300\" height=\"22.222\" fill=\"#fff\"/><rect y=\"88.888\" width=\"300\" height=\"22.222\" fill=\"#0d5eaf\"/><rect y=\"111.11000000000001\" width=\"300\" height=\"22.222\" fill=\"#fff\"/><rect y=\"133.332\" width=\"300\" height=\"22.222\" fill=\"#0d5eaf\"/><rect y=\"155.554\" width=\"300\" height=\"22.222\" fill=\"#fff\"/><rect y=\"177.776\" width=\"300\" height=\"22.222\" fill=\"#0d5eaf\"/><rect width=\"111\" height=\"111\" fill=\"#0d5eaf\"/><rect x=\"44\" width=\"22\" height=\"111\" fill=\"#fff\"/><rect y=\"44\" width=\"111\" height=\"22\" fill=\"#fff\"/></svg>","CROATIA":"<svg viewBox=\"0 0 300 200\" role=\"img\" aria-label=\"国旗イラスト\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"300\" height=\"66.67\" fill=\"#f00\"/><rect y=\"66.67\" width=\"300\" height=\"66.67\" fill=\"#fff\"/><rect y=\"133.34\" width=\"300\" height=\"66.67\" fill=\"#171796\"/><shield cx=\"0\"/><path d=\"M130 70 h40 v42 c0 20-20 30-20 30s-20-10-20-30z\" fill=\"#fff\" stroke=\"#d00\" stroke-width=\"3\"/><rect x=\"134\" y=\"74\" width=\"8\" height=\"8\" fill=\"#d00\"/><rect x=\"150\" y=\"74\" width=\"8\" height=\"8\" fill=\"#d00\"/><rect x=\"142\" y=\"82\" width=\"8\" height=\"8\" fill=\"#d00\"/><rect x=\"158\" y=\"82\" width=\"8\" height=\"8\" fill=\"#d00\"/><rect x=\"134\" y=\"90\" width=\"8\" height=\"8\" fill=\"#d00\"/><rect x=\"150\" y=\"90\" width=\"8\" height=\"8\" fill=\"#d00\"/></svg>","KOSOVO":"<svg viewBox=\"0 0 300 200\" role=\"img\" aria-label=\"国旗イラスト\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"300\" height=\"200\" fill=\"#244aa5\"/><path d=\"M 96.0 49.5 L 98.0 54.8 L 103.6 55.0 L 99.2 58.5 L 100.7 64.0 L 96.0 60.9 L 91.3 64.0 L 92.8 58.5 L 88.4 55.0 L 94.0 54.8 Z\" fill=\"#fff\"/><path d=\"M 114.0 46.5 L 116.0 51.8 L 121.6 52.0 L 117.2 55.5 L 118.7 61.0 L 114.0 57.9 L 109.3 61.0 L 110.8 55.5 L 106.4 52.0 L 112.0 51.8 Z\" fill=\"#fff\"/><path d=\"M 132.0 43.5 L 134.0 48.8 L 139.6 49.0 L 135.2 52.5 L 136.7 58.0 L 132.0 54.9 L 127.3 58.0 L 128.8 52.5 L 124.4 49.0 L 130.0 48.8 Z\" fill=\"#fff\"/><path d=\"M 150.0 43.5 L 152.0 48.8 L 157.6 49.0 L 153.2 52.5 L 154.7 58.0 L 150.0 54.9 L 145.3 58.0 L 146.8 52.5 L 142.4 49.0 L 148.0 48.8 Z\" fill=\"#fff\"/><path d=\"M 168.0 46.5 L 170.0 51.8 L 175.6 52.0 L 171.2 55.5 L 172.7 61.0 L 168.0 57.9 L 163.3 61.0 L 164.8 55.5 L 160.4 52.0 L 166.0 51.8 Z\" fill=\"#fff\"/><path d=\"M 186.0 49.5 L 188.0 54.8 L 193.6 55.0 L 189.2 58.5 L 190.7 64.0 L 186.0 60.9 L 181.3 64.0 L 182.8 58.5 L 178.4 55.0 L 184.0 54.8 Z\" fill=\"#fff\"/><path d=\"M108 105 C120 82 156 78 180 94 C202 108 195 134 170 139 C141 147 96 132 108 105Z\" fill=\"#d0a650\"/></svg>","SWITZERLAND":"<svg viewBox=\"0 0 300 200\" role=\"img\" aria-label=\"国旗イラスト\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"40\" width=\"220\" height=\"200\" fill=\"#d52b1e\"/><rect x=\"130\" y=\"45\" width=\"40\" height=\"110\" fill=\"#fff\"/><rect x=\"95\" y=\"80\" width=\"110\" height=\"40\" fill=\"#fff\"/></svg>","SWEDEN":"<svg viewBox=\"0 0 300 200\" role=\"img\" aria-label=\"国旗イラスト\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"300\" height=\"200\" fill=\"#006aa7\"/><rect x=\"84\" width=\"32\" height=\"200\" fill=\"#fecc00\"/><rect y=\"84\" width=\"300\" height=\"32\" fill=\"#fecc00\"/><rect x=\"92\" width=\"16\" height=\"200\" fill=\"#fecc00\"/><rect y=\"92\" width=\"300\" height=\"16\" fill=\"#fecc00\"/></svg>","SPAIN":"<svg viewBox=\"0 0 300 200\" role=\"img\" aria-label=\"国旗イラスト\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"300\" height=\"50\" fill=\"#aa151b\"/><rect y=\"50\" width=\"300\" height=\"100\" fill=\"#f1bf00\"/><rect y=\"150\" width=\"300\" height=\"50\" fill=\"#aa151b\"/><circle cx=\"95\" cy=\"100\" r=\"22\" fill=\"#c60b1e\" stroke=\"#ffd700\" stroke-width=\"5\"/></svg>","SLOVAKIA":"<svg viewBox=\"0 0 300 200\" role=\"img\" aria-label=\"国旗イラスト\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"300\" height=\"66.67\" fill=\"#fff\"/><rect y=\"66.67\" width=\"300\" height=\"66.67\" fill=\"#0b4ea2\"/><rect y=\"133.34\" width=\"300\" height=\"66.67\" fill=\"#ee1c25\"/><path d=\"M100 68 h50 v50 c0 24-25 38-25 38s-25-14-25-38z\" fill=\"#ee1c25\" stroke=\"#fff\" stroke-width=\"5\"/><path d=\"M125 80 v38 M110 94 h30 M114 108 h22\" stroke=\"#fff\" stroke-width=\"7\"/></svg>","SLOVENIA":"<svg viewBox=\"0 0 300 200\" role=\"img\" aria-label=\"国旗イラスト\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"300\" height=\"66.67\" fill=\"#fff\"/><rect y=\"66.67\" width=\"300\" height=\"66.67\" fill=\"#005da4\"/><rect y=\"133.34\" width=\"300\" height=\"66.67\" fill=\"#ed1c24\"/><path d=\"M88 62 h48 v50 c0 22-24 36-24 36s-24-14-24-36z\" fill=\"#005da4\" stroke=\"#fff\" stroke-width=\"5\"/><path d=\"M96 105 L112 82 L128 105 Z\" fill=\"#fff\"/><path d=\"M96 115 q16 12 32 0\" stroke=\"#ed1c24\" stroke-width=\"5\" fill=\"none\"/></svg>","SERBIA":"<svg viewBox=\"0 0 300 200\" role=\"img\" aria-label=\"国旗イラスト\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"300\" height=\"66.67\" fill=\"#c6363c\"/><rect y=\"66.67\" width=\"300\" height=\"66.67\" fill=\"#0c4076\"/><rect y=\"133.34\" width=\"300\" height=\"66.67\" fill=\"#fff\"/><path d=\"M95 63 h50 v55 c0 26-25 42-25 42s-25-16-25-42z\" fill=\"#fff\" stroke=\"#d4af37\" stroke-width=\"5\"/><circle cx=\"120\" cy=\"102\" r=\"18\" fill=\"#c6363c\"/></svg>","CZECHIA":"<svg viewBox=\"0 0 300 200\" role=\"img\" aria-label=\"国旗イラスト\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"300\" height=\"100\" fill=\"#fff\"/><rect y=\"100\" width=\"300\" height=\"100\" fill=\"#d7141a\"/><polygon points=\"0,0 150,100 0,200\" fill=\"#11457e\"/></svg>","DENMARK":"<svg viewBox=\"0 0 300 200\" role=\"img\" aria-label=\"国旗イラスト\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"300\" height=\"200\" fill=\"#c60c30\"/><rect x=\"86\" width=\"22\" height=\"200\" fill=\"#fff\"/><rect y=\"86\" width=\"300\" height=\"22\" fill=\"#fff\"/></svg>","GERMANY":"<svg viewBox=\"0 0 300 200\" role=\"img\" aria-label=\"国旗イラスト\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"300\" height=\"66.67\" y=\"0\" fill=\"#000\"/><rect width=\"300\" height=\"66.67\" y=\"66.67\" fill=\"#dd0000\"/><rect width=\"300\" height=\"66.67\" y=\"133.34\" fill=\"#ffce00\"/></svg>","NORWAY":"<svg viewBox=\"0 0 300 200\" role=\"img\" aria-label=\"国旗イラスト\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"300\" height=\"200\" fill=\"#ba0c2f\"/><rect x=\"84\" width=\"32\" height=\"200\" fill=\"#fff\"/><rect y=\"84\" width=\"300\" height=\"32\" fill=\"#fff\"/><rect x=\"92\" width=\"16\" height=\"200\" fill=\"#00205b\"/><rect y=\"92\" width=\"300\" height=\"16\" fill=\"#00205b\"/></svg>","HUNGARY":"<svg viewBox=\"0 0 300 200\" role=\"img\" aria-label=\"国旗イラスト\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"300\" height=\"66.67\" y=\"0\" fill=\"#ce2939\"/><rect width=\"300\" height=\"66.67\" y=\"66.67\" fill=\"#fff\"/><rect width=\"300\" height=\"66.67\" y=\"133.34\" fill=\"#477050\"/></svg>","FINLAND":"<svg viewBox=\"0 0 300 200\" role=\"img\" aria-label=\"国旗イラスト\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"300\" height=\"200\" fill=\"#fff\"/><rect x=\"82\" width=\"36\" height=\"200\" fill=\"#002f6c\"/><rect y=\"82\" width=\"300\" height=\"36\" fill=\"#002f6c\"/></svg>","FRANCE":"<svg viewBox=\"0 0 300 200\" role=\"img\" aria-label=\"国旗イラスト\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"100\" height=\"200\" x=\"0\" fill=\"#0055a4\"/><rect width=\"100\" height=\"200\" x=\"100\" fill=\"#fff\"/><rect width=\"100\" height=\"200\" x=\"200\" fill=\"#ef4135\"/></svg>","BULGARIA":"<svg viewBox=\"0 0 300 200\" role=\"img\" aria-label=\"国旗イラスト\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"300\" height=\"66.67\" y=\"0\" fill=\"#fff\"/><rect width=\"300\" height=\"66.67\" y=\"66.67\" fill=\"#00966e\"/><rect width=\"300\" height=\"66.67\" y=\"133.34\" fill=\"#d62612\"/></svg>","BELARUS":"<svg viewBox=\"0 0 300 200\" role=\"img\" aria-label=\"国旗イラスト\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"45\" width=\"255\" height=\"134\" fill=\"#d22730\"/><rect x=\"45\" y=\"134\" width=\"255\" height=\"66\" fill=\"#00af66\"/><rect width=\"45\" height=\"200\" fill=\"#fff\"/><path d=\"M8 10 L22 24 L36 10 M8 50 L22 36 L36 50 M8 90 L22 104 L36 90 M8 130 L22 116 L36 130 M8 170 L22 184 L36 170\" stroke=\"#d22730\" stroke-width=\"6\" fill=\"none\"/></svg>","BELGIUM":"<svg viewBox=\"0 0 300 200\" role=\"img\" aria-label=\"国旗イラスト\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"100\" height=\"200\" x=\"0\" fill=\"#000\"/><rect width=\"100\" height=\"200\" x=\"100\" fill=\"#ffd90c\"/><rect width=\"100\" height=\"200\" x=\"200\" fill=\"#ef3340\"/></svg>","BOSNIA_AND_HERZ":"<svg viewBox=\"0 0 300 200\" role=\"img\" aria-label=\"国旗イラスト\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"300\" height=\"200\" fill=\"#002395\"/><polygon points=\"100,0 245,200 100,200\" fill=\"#fecb00\"/><path d=\"M 63.0 2.0 L 65.0 7.3 L 70.6 7.5 L 66.2 11.0 L 67.7 16.5 L 63.0 13.4 L 58.3 16.5 L 59.8 11.0 L 55.4 7.5 L 61.0 7.3 Z\" fill=\"#fff\"/><path d=\"M 86.0 28.0 L 88.0 33.3 L 93.6 33.5 L 89.2 37.0 L 90.7 42.5 L 86.0 39.4 L 81.3 42.5 L 82.8 37.0 L 78.4 33.5 L 84.0 33.3 Z\" fill=\"#fff\"/><path d=\"M 109.0 54.0 L 111.0 59.3 L 116.6 59.5 L 112.2 63.0 L 113.7 68.5 L 109.0 65.4 L 104.3 68.5 L 105.8 63.0 L 101.4 59.5 L 107.0 59.3 Z\" fill=\"#fff\"/><path d=\"M 132.0 80.0 L 134.0 85.3 L 139.6 85.5 L 135.2 89.0 L 136.7 94.5 L 132.0 91.4 L 127.3 94.5 L 128.8 89.0 L 124.4 85.5 L 130.0 85.3 Z\" fill=\"#fff\"/><path d=\"M 155.0 106.0 L 157.0 111.3 L 162.6 111.5 L 158.2 115.0 L 159.7 120.5 L 155.0 117.4 L 150.3 120.5 L 151.8 115.0 L 147.4 111.5 L 153.0 111.3 Z\" fill=\"#fff\"/><path d=\"M 178.0 132.0 L 180.0 137.3 L 185.6 137.5 L 181.2 141.0 L 182.7 146.5 L 178.0 143.4 L 173.3 146.5 L 174.8 141.0 L 170.4 137.5 L 176.0 137.3 Z\" fill=\"#fff\"/><path d=\"M 201.0 158.0 L 203.0 163.3 L 208.6 163.5 L 204.2 167.0 L 205.7 172.5 L 201.0 169.4 L 196.3 172.5 L 197.8 167.0 L 193.4 163.5 L 199.0 163.3 Z\" fill=\"#fff\"/></svg>","PORTUGAL":"<svg viewBox=\"0 0 300 200\" role=\"img\" aria-label=\"国旗イラスト\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"120\" height=\"200\" fill=\"#006600\"/><rect x=\"120\" width=\"180\" height=\"200\" fill=\"#ff0000\"/><circle cx=\"120\" cy=\"100\" r=\"30\" fill=\"#ffcc00\"/><circle cx=\"120\" cy=\"100\" r=\"19\" fill=\"#fff\"/><rect x=\"108\" y=\"83\" width=\"24\" height=\"34\" fill=\"#d00\"/></svg>","POLAND":"<svg viewBox=\"0 0 300 200\" role=\"img\" aria-label=\"国旗イラスト\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"300\" height=\"100\" fill=\"#fff\"/><rect y=\"100\" width=\"300\" height=\"100\" fill=\"#dc143c\"/></svg>","MOLDOVA":"<svg viewBox=\"0 0 300 200\" role=\"img\" aria-label=\"国旗イラスト\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"100\" height=\"200\" x=\"0\" fill=\"#0033a0\"/><rect width=\"100\" height=\"200\" x=\"100\" fill=\"#ffd100\"/><rect width=\"100\" height=\"200\" x=\"200\" fill=\"#cc092f\"/><circle cx=\"150\" cy=\"100\" r=\"24\" fill=\"#8b4513\" stroke=\"#ffd100\" stroke-width=\"5\"/><path d=\"M150 82 L160 116 L130 96 L170 96 L140 116 Z\" fill=\"#ffd100\"/></svg>","MONTENEGRO":"<svg viewBox=\"0 0 300 200\" role=\"img\" aria-label=\"国旗イラスト\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"300\" height=\"200\" fill=\"#c40308\"/><rect x=\"8\" y=\"8\" width=\"284\" height=\"184\" fill=\"none\" stroke=\"#d4af37\" stroke-width=\"16\"/><circle cx=\"150\" cy=\"100\" r=\"32\" fill=\"#d4af37\"/><path d=\"M150 70 L132 110 h36z\" fill=\"#c40308\"/></svg>","LATVIA":"<svg viewBox=\"0 0 300 200\" role=\"img\" aria-label=\"国旗イラスト\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"300\" height=\"80\" fill=\"#9e3039\"/><rect y=\"80\" width=\"300\" height=\"40\" fill=\"#fff\"/><rect y=\"120\" width=\"300\" height=\"80\" fill=\"#9e3039\"/></svg>","LITHUANIA":"<svg viewBox=\"0 0 300 200\" role=\"img\" aria-label=\"国旗イラスト\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"300\" height=\"66.67\" y=\"0\" fill=\"#fdb913\"/><rect width=\"300\" height=\"66.67\" y=\"66.67\" fill=\"#006a44\"/><rect width=\"300\" height=\"66.67\" y=\"133.34\" fill=\"#c1272d\"/></svg>","LUXEMBOURG":"<svg viewBox=\"0 0 300 200\" role=\"img\" aria-label=\"国旗イラスト\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"300\" height=\"66.67\" y=\"0\" fill=\"#ef3340\"/><rect width=\"300\" height=\"66.67\" y=\"66.67\" fill=\"#fff\"/><rect width=\"300\" height=\"66.67\" y=\"133.34\" fill=\"#00a3e0\"/></svg>","ROMANIA":"<svg viewBox=\"0 0 300 200\" role=\"img\" aria-label=\"国旗イラスト\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"100\" height=\"200\" x=\"0\" fill=\"#002b7f\"/><rect width=\"100\" height=\"200\" x=\"100\" fill=\"#fcd116\"/><rect width=\"100\" height=\"200\" x=\"200\" fill=\"#ce1126\"/></svg>","RUSSIA":"<svg viewBox=\"0 0 300 200\" role=\"img\" aria-label=\"国旗イラスト\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"300\" height=\"66.67\" y=\"0\" fill=\"#fff\"/><rect width=\"300\" height=\"66.67\" y=\"66.67\" fill=\"#0039a6\"/><rect width=\"300\" height=\"66.67\" y=\"133.34\" fill=\"#d52b1e\"/></svg>","MACEDONIA":"<svg viewBox=\"0 0 300 200\" role=\"img\" aria-label=\"国旗イラスト\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"300\" height=\"200\" fill=\"#d20000\"/><polygon points=\"150,100 0,0 123.0,82.0\" fill=\"#f9d616\"/><polygon points=\"150,100 300,0 177.0,82.0\" fill=\"#f9d616\"/><polygon points=\"150,100 0,200 123.0,118.0\" fill=\"#f9d616\"/><polygon points=\"150,100 300,200 177.0,118.0\" fill=\"#f9d616\"/><polygon points=\"150,100 0,100 123.0,100.0\" fill=\"#f9d616\"/><polygon points=\"150,100 300,100 177.0,100.0\" fill=\"#f9d616\"/><polygon points=\"150,100 150,0 150.0,82.0\" fill=\"#f9d616\"/><polygon points=\"150,100 150,200 150.0,118.0\" fill=\"#f9d616\"/><circle cx=\"150\" cy=\"100\" r=\"33\" fill=\"#f9d616\"/></svg>"};
+var state={range:'main12',queue:[],current:null,done:{},misses:0,activeIds:{},started:false,choices:[],wrongChoices:{},timeLimit:300,timeLeft:300,timerId:null,timeOver:false,answerMode:'choice'};
+function el(id){return document.getElementById(id);}
+function hasGroup(c,g){for(var i=0;i<c.groups.length;i++){if(c.groups[i]===g)return true;}return false;}
+function hasId(obj,id){return obj[id]===true;}
+function clearObj(o){for(var k in o){if(o.hasOwnProperty(k)) delete o[k];}}
+function countObj(o){var n=0;for(var k in o){if(o.hasOwnProperty(k)&&o[k]===true)n++;}return n;}
+function normalizeText(s){
+  s=(s||'')+'';
+  s=s.replace(/^\s+|\s+$/g,'').toLowerCase();
+  if(s.normalize){s=s.normalize('NFKC');}
+  s=s.replace(/[\s　・･\.\-ー—–_,，、。()（）]/g,'');
+  s=s.replace(/連邦共和国/g,'').replace(/共和国/g,'').replace(/王国/g,'').replace(/連邦/g,'').replace(/国$/g,'');
+  s=s.replace(/ァ/g,'あ');
+  return s;
+}
+function shuffle(a){var r=a.slice(0);for(var i=r.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=r[i];r[i]=r[j];r[j]=t;}return r;}
+function activeCountries(){var r=[];for(var i=0;i<COUNTRIES.length;i++){if(hasGroup(COUNTRIES[i],state.range))r.push(COUNTRIES[i]);}return r;}
+function setClass(node,cls){node.setAttribute('class',cls);}
+function renderBaseMap(){
+  var gc=el('countries'), gl=el('labels'); gc.innerHTML=''; gl.innerHTML='';
+  for(var i=0;i<COUNTRIES.length;i++){
+    var c=COUNTRIES[i];
+    var p=document.createElementNS('http://www.w3.org/2000/svg','path');
+    p.setAttribute('d',c.d); p.setAttribute('id','country-'+c.id); p.setAttribute('class','country'); p.setAttribute('fill-rule','evenodd'); p.setAttribute('data-id',c.id);
+    gc.appendChild(p);
+    var tx=document.createElementNS('http://www.w3.org/2000/svg','text');
+    tx.setAttribute('id','label-'+c.id); tx.setAttribute('class','label'); tx.setAttribute('x',c.x); tx.setAttribute('y',c.y); tx.setAttribute('font-size',c.font||15); tx.appendChild(document.createTextNode(c.jp));
+    gl.appendChild(tx);
+  }
+}
+function setRange(r){
+  state.range=r; clearObj(state.activeIds);
+  for(var i=0;i<COUNTRIES.length;i++){if(hasGroup(COUNTRIES[i],r))state.activeIds[COUNTRIES[i].id]=true;}
+  el('rangeLabel').innerHTML='範囲：'+rangeNames[r];
+  updateMap(); updateScore();
+}
+function getAnswerMode(){
+  var m='choice';
+  try{m=el('answerMode').value||'choice';}catch(e){m='choice';}
+  return m;
+}
+function updateModeUI(){
+  var mode=getAnswerMode();
+  state.answerMode=mode;
+  var choiceArea=el('choiceArea'), inputArea=el('inputArea'), ans=el('answer'), check=el('check');
+  if(choiceArea&&inputArea){
+    if(mode==='input'){
+      choiceArea.className='row hidden';
+      inputArea.className='row';
+    }else{
+      choiceArea.className='row';
+      inputArea.className='row hidden';
+    }
+  }
+  if(ans){ans.disabled=!(state.started && !state.timeOver && mode==='input');}
+  if(check){check.disabled=!(state.started && !state.timeOver && mode==='input');}
+}
+function clearInputBox(){
+  var ans=el('answer');
+  if(ans){ans.value=''; ans.className='';}
+}
+function focusInputIfNeeded(){
+  if(getAnswerMode()==='input'){
+    setTimeout(function(){try{el('answer').focus();}catch(e){}},80);
+  }
+}
+function stopTimer(){
+  if(state.timerId){clearInterval(state.timerId); state.timerId=null;}
+}
+function getSelectedTimeLimit(){
+  var v=0;
+  try{v=parseInt(el('timeLimit').value,10)||0;}catch(e){v=0;}
+  return v;
+}
+function formatTime(sec){
+  if(sec<=0)return '0:00';
+  var m=Math.floor(sec/60), s=sec%60;
+  return m+':'+(s<10?'0':'')+s;
+}
+function updateTimerDisplay(){
+  var t=el('timerText'); if(!t)return;
+  if(!state.started && !state.timeOver){
+    var lim=getSelectedTimeLimit();
+    t.innerHTML=(lim>0?formatTime(lim):'なし');
+    t.className='';
+    return;
+  }
+  if(state.timeLimit<=0){t.innerHTML='なし'; t.className=''; return;}
+  t.innerHTML=formatTime(state.timeLeft);
+  t.className=(state.timeLeft<=10 && state.started)?'timeWarn':'';
+}
+function startTimer(){
+  stopTimer();
+  state.timeLimit=getSelectedTimeLimit();
+  state.timeLeft=state.timeLimit;
+  state.timeOver=false;
+  updateTimerDisplay();
+  if(state.timeLimit>0){
+    state.timerId=setInterval(function(){
+      state.timeLeft--;
+      if(state.timeLeft<=0){
+        state.timeLeft=0;
+        updateTimerDisplay();
+        timeUp();
+      }else{
+        updateTimerDisplay();
+      }
+    },1000);
+  }
+}
+function lockChoices(){
+  var box=el('choices');
+  if(box){
+    var buttons=box.getElementsByTagName('button');
+    for(var i=0;i<buttons.length;i++){
+      buttons[i].disabled=true;
+      buttons[i].className=buttons[i].className+' locked';
+    }
+  }
+  if(el('answer'))el('answer').disabled=true;
+  if(el('check'))el('check').disabled=true;
+}
+function timeUp(){
+  if(state.timeOver)return;
+  stopTimer();
+  state.timeOver=true;
+  state.started=false;
+  el('hintFlag').disabled=true;
+  el('hintText').disabled=true;
+  updateModeUI();
+  lockChoices();
+  var done=countObj(state.done), total=activeCountries().length;
+  el('status').className='row status timeUp';
+  el('status').innerHTML='<span class="bad">時間切れ！</span><br>結果：'+done+' / '+total+'問正解、ミス：'+state.misses+'回。<br><span class="small">「開始 / やり直し」で同じ設定でもう一度できます。</span>';
+  updateTimerDisplay();
+}
+function startGame(){
+  var a=activeCountries();
+  stopTimer();
+  state.queue=shuffle(a); clearObj(state.done); clearObj(state.wrongChoices); state.choices=[]; state.misses=0; state.started=true; state.current=null; state.timeOver=false; state.answerMode=getAnswerMode();
+  el('status').className='row status';
+  el('hintFlag').disabled=false; el('hintText').disabled=false;
+  clearInputBox(); updateModeUI();
+  startTimer();
+  nextQuestion();
+}
+function makeChoices(correct){
+  var pool=[], all=activeCountries();
+  for(var i=0;i<all.length;i++){if(all[i].id!==correct.id)pool.push(all[i]);}
+  pool=shuffle(pool);
+  var n=4; if(all.length<4)n=all.length;
+  var arr=[correct];
+  for(var j=0;j<pool.length && arr.length<n;j++){arr.push(pool[j]);}
+  return shuffle(arr);
+}
+function renderChoices(){
+  var box=el('choices'); if(!box)return;
+  if(!state.current){
+    box.innerHTML='<div class="small">「開始」を押すと選択肢が出ます。</div>';
+    return;
+  }
+  var html='';
+  for(var i=0;i<state.choices.length;i++){
+    var c=state.choices[i], cls='choiceBtn';
+    if(state.wrongChoices[c.id]===true)cls+=' wrongChoice';
+    html+='<button type="button" class="'+cls+'" data-id="'+c.id+'" '+(state.timeOver?'disabled':'')+'>'+escapeHtml(c.jp)+'</button>';
+  }
+  box.innerHTML=html;
+  var buttons=box.getElementsByTagName('button');
+  for(var j=0;j<buttons.length;j++){
+    buttons[j].onclick=function(){chooseAnswer(this.getAttribute('data-id'), this);};
+  }
+}
+function nextQuestion(){
+  clearObj(state.wrongChoices);
+  if(state.queue.length===0){
+    stopTimer();
+    state.current=null; state.started=false; state.choices=[]; el('hintFlag').disabled=true; el('hintText').disabled=true; el('marker').innerHTML='';
+    clearInputBox(); updateModeUI();
+    el('status').className='row status';
+    var timeMsg='';
+    if(state.timeLimit>0){timeMsg='<br>残り時間：'+formatTime(state.timeLeft);}
+    el('status').innerHTML='<span class="ok">完成！</span><br>この範囲の国名をすべて地図に書き込めました。ミス：'+state.misses+'回'+timeMsg;
+    renderChoices(); updateMap(); updateScore(); updateTimerDisplay(); return;
+  }
+  state.current=state.queue[0];
+  state.choices=makeChoices(state.current);
+  clearInputBox(); updateModeUI();
+  var modeText=(getAnswerMode()==='input')?'国名を記入してください。':'国名を選択してください。';
+  el('status').innerHTML='<b>問題 '+(countObj(state.done)+1)+'</b><br>黄色で光っている国の名前を'+modeText;
+  renderChoices(); updateMap(); updateScore(); focusInputIfNeeded();
+}
+function isCorrectName(c, typed){
+  var t=normalizeText(typed);
+  if(!t)return false;
+  var list=[c.jp,c.name];
+  for(var i=0;i<(c.aliases||[]).length;i++)list.push(c.aliases[i]);
+  for(var j=0;j<list.length;j++){if(normalizeText(list[j])===t){return true;}}
+  return false;
+}
+function correctCurrent(){
+  var c=state.current;
+  state.done[c.id]=true; state.queue.shift();
+  el('status').className='row status';
+  el('status').innerHTML='<span class="ok">正解！</span> '+c.jp+' を地図に書き込みました。';
+  updateMap(); updateScore(); setTimeout(nextQuestion,600);
+}
+function checkTypedAnswer(){
+  if(!state.current||state.timeOver||getAnswerMode()!=='input')return;
+  var ans=el('answer');
+  if(isCorrectName(state.current, ans?ans.value:'')){
+    if(ans){ans.className='';}
+    correctCurrent();
+  }else{
+    state.misses++;
+    if(ans){ans.className='wrong'; try{ans.select();}catch(e){}}
+    el('status').className='row status';
+    el('status').innerHTML='<span class="bad">まだ違います。</span><br>正解するまで次に進めません。もう一度入力してください。';
+    updateScore(); focusInputIfNeeded();
+  }
+}
+function chooseAnswer(id, btn){
+  if(!state.current||state.timeOver||getAnswerMode()!=='choice')return;
+  var c=state.current;
+  if(id===c.id){
+    if(btn){btn.className='choiceBtn correctChoice';}
+    correctCurrent();
+  }else{
+    state.misses++;
+    state.wrongChoices[id]=true;
+    el('status').className='row status';
+    el('status').innerHTML='<span class="bad">まだ違います。</span><br>正解するまで次に進めません。別の国名を選んでください。';
+    renderChoices(); updateScore();
+  }
+}
+function escapeHtml(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function showFlagHint(){
+  if(!state.current||state.timeOver)return;
+  var jp=state.current.jp||'';
+  var flag=FLAG_SVGS[state.current.id]||'';
+  if(flag){
+    el('status').className='row status';
+    el('status').innerHTML='第1ヒント：国旗です。'+
+      '<div class="flagHint" aria-label="国旗イラスト">'+flag+
+      '</div>'+
+      '<span class="small">国旗のイラストを見て国名を考えてください。これはオフライン対応の簡略イラストです。</span>';
+  }else{
+    el('status').className='row status';
+    el('status').innerHTML='第1ヒント：国旗イラストを表示できませんでした。<br><span class="small">第2ヒントを使ってください。</span>';
+  }
+}
+
+function showTextHint(){
+  if(!state.current||state.timeOver)return;
+  var jp=state.current.jp; var clean=jp.replace(/[・]/g,'');
+  el('status').className='row status';
+  el('status').innerHTML='第2ヒント：<b>'+jp.charAt(0)+'</b> から始まります。文字数の目安：'+clean.length+'文字。<br><span class="small">答えは表示しません。選択式なら正解を選び、記入式なら国名を入力してください。</span>';
+}
+function updateScore(){
+  var done=countObj(state.done), total=activeCountries().length;
+  el('doneCount').innerHTML=done; el('leftCount').innerHTML=Math.max(0,total-done); el('missCount').innerHTML=state.misses;
+}
+function updateMap(){
+  for(var i=0;i<COUNTRIES.length;i++){
+    var c=COUNTRIES[i]; var p=el('country-'+c.id); var l=el('label-'+c.id); if(!p||!l)continue;
+    var cls='country';
+    if(hasId(state.activeIds,c.id))cls+=' inrange'; else cls+=' dim';
+    if(hasId(state.done,c.id)){cls+=' done'; setClass(l,'label show');} else {setClass(l,'label');}
+    if(state.current&&state.current.id===c.id)cls+=' target';
+    setClass(p,cls);
+  }
+  var gm=el('marker'); gm.innerHTML='';
+  if(state.current){var t=document.createElementNS('http://www.w3.org/2000/svg','text'); t.setAttribute('class','targetMark'); t.setAttribute('x',state.current.x); t.setAttribute('y',state.current.y-24); t.appendChild(document.createTextNode('？')); gm.appendChild(t);}
+}
+function resetGame(msg){
+  stopTimer();
+  clearObj(state.done); clearObj(state.wrongChoices); state.queue=[]; state.current=null; state.choices=[]; state.started=false; state.timeOver=false; state.answerMode=getAnswerMode(); state.timeLimit=getSelectedTimeLimit(); state.timeLeft=state.timeLimit; state.misses=0; el('hintFlag').disabled=true; el('hintText').disabled=true; el('marker').innerHTML=''; clearInputBox(); updateModeUI(); el('status').className='row status'; el('status').innerHTML=msg; renderChoices(); updateMap(); updateScore(); updateTimerDisplay();
+}
+function bind(){
+  el('range').onchange=function(){setRange(this.value); resetGame('範囲を変更しました。「開始」を押してください。');};
+  el('timeLimit').onchange=function(){resetGame('制限時間を変更しました。「開始」を押してください。');};
+  el('answerMode').onchange=function(){resetGame('解答方法を変更しました。「開始」を押してください。');};
+  el('start').onclick=startGame; el('clear').onclick=function(){resetGame('リセットしました。「開始」を押すと始まります。');};
+  el('hintFlag').onclick=showFlagHint; el('hintText').onclick=showTextHint;
+  el('check').onclick=checkTypedAnswer;
+  el('answer').onkeydown=function(e){e=e||window.event; var k=e.key||e.keyCode; if(k==='Enter'||k===13){checkTypedAnswer(); return false;}};
+}
+try{renderBaseMap(); bind(); setRange('main12'); renderChoices(); updateModeUI(); updateTimerDisplay();}catch(err){el('status').innerHTML='<span class="bad">読み込みエラー：</span>'+err.message;}
+})();
+</script>
+</body>
+</html>
